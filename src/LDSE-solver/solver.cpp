@@ -2,17 +2,17 @@
 
 #include <iostream>
 
-std::vector<int> SLDEProblem::get_row_data(size_t i) const {
+std::vector<__int32> SLDEProblem::get_row_data(size_t i) const {
     return {matrix.begin() + i * _cols, matrix.begin() + i * _cols + _cols};
 }
 
-int& SLDEProblem::get(size_t i, size_t j) {
-    int& element = matrix[i * _cols + j];
+__int32& SLDEProblem::get(size_t i, size_t j) {
+    __int32& element = matrix[i * _cols + j];
     return element;
 }
 
-const int& SLDEProblem::get(size_t i, size_t j) const {
-    const int& element = matrix[i * _cols + j];
+const __int32& SLDEProblem::get(size_t i, size_t j) const {
+    const __int32& element = matrix[i * _cols + j];
     return element;
 }
 
@@ -22,13 +22,13 @@ ProblemRow SLDEProblem::operator[](size_t i) {
 }
 
 const ProblemRow SLDEProblem::operator[](size_t i) const {
-    ProblemRow row(const_cast<std::vector<int>*>(&matrix), i, _cols);
+    ProblemRow row(const_cast<std::vector<__int32>*>(&matrix), i, _cols);
     return row;
 }
 
 SLDEProblem SLDEProblem::CreateProblem(size_t rows, size_t cols) {
     SLDEProblem new_problem;
-    new_problem.matrix = std::vector<int>(rows*cols, 0);
+    new_problem.matrix = std::vector<__int32>(rows*cols, 0);
     new_problem._rows = rows;
     new_problem._cols = cols;
     return new_problem;
@@ -42,7 +42,7 @@ SLDEProblem SLDEProblem::CreateDiagonalProblem(size_t size) {
     return new_problem;
 }
 
-SLDEProblem SLDEProblem::CreateProblem(std::initializer_list<std::initializer_list<int>> data) {
+SLDEProblem SLDEProblem::CreateProblem(std::initializer_list<std::initializer_list<__int32>> data) {
     SLDEProblem problem = CreateProblem(data.size(), data.begin()->size());
     for (const auto& row: data) {
         for (const auto& elem: row) {
@@ -52,7 +52,7 @@ SLDEProblem SLDEProblem::CreateProblem(std::initializer_list<std::initializer_li
     return problem;
 }
 
-SLDEProblem SLDEProblem::CreateProblem(const std::vector<int>& data, size_t rows, size_t cols) {
+SLDEProblem SLDEProblem::CreateProblem(const std::vector<__int32>& data, size_t rows, size_t cols) {
     SLDEProblem problem = CreateProblem(rows, cols);
     problem.matrix = data;
     return problem;
@@ -70,7 +70,7 @@ SLDEProblem SLDEProblem::CreateProblem(const basis_vectors_t& data) {
     return problem;
 }
 
-void SLDEProblem::to_nonhomogenous(const std::vector<int>& column) {
+void SLDEProblem::to_nonhomogenous(const std::vector<__int32>& column) {
     SLDEProblem new_problem = CreateProblem(_rows, _cols + 1u);
     for (size_t i = 0; i < new_problem.rows(); ++i) {
         for (size_t j = 0; j < new_problem.cols(); ++j) {
@@ -84,29 +84,26 @@ void SLDEProblem::to_nonhomogenous(const std::vector<int>& column) {
 }
 
 void SLDEProblem::transpose() {
-    auto a = matrix.size();
-    std::vector<int> trasposed_matrix;
-    trasposed_matrix.reserve(matrix.size());
+    std::vector<__int32> transposed_matrix(_rows * _cols);
     for (size_t j = 0; j < _cols; ++j) {
         for (size_t i = 0; i < _rows; ++i) {
-            trasposed_matrix.push_back(get(i, j));
+            transposed_matrix.push_back(get(i, j));
         }
     };
-    std::swap(matrix, trasposed_matrix);
+    std::swap(matrix, transposed_matrix);
     std::swap(_rows, _cols);
 }
 
-int SLDEProblem::scalar_product(const std::vector<int>& a, const std::vector<int>& b) {
-    int sum = 0;
+__int32 SLDEProblem::scalar_product(const std::vector<__int32>& a, const std::vector<__int32>& b) {
+    __int32 sum = 0;
     for (size_t i = 0; i < a.size(); ++i) {
         sum += a[i] * b[i];
     }
     return sum;
 }
 
-int SLDEProblem::calculate_equation_func(size_t i, const std::vector<int>& basis_vector,
-    SLDEProblem& problem) {
-    int sum = 0;
+__int32 SLDEProblem::calculate_equation_func(size_t i, const std::vector<__int32>& basis_vector, SLDEProblem& problem) {
+    __int32 sum = 0;
     ProblemRow row = problem[i];
     for (size_t j = 0; j < problem.cols(); ++j) {
         sum += row[j] * basis_vector[j];
