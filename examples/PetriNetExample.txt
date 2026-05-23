@@ -1,0 +1,6 @@
+T t1
+T t2
+I p1 t1 1
+O t1 p2 1
+I p2 t2 1
+O t2 p3 1
