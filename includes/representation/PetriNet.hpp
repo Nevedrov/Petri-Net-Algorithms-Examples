@@ -34,8 +34,8 @@ using weigh_t = size_t;
 using edge_t = std::pair<place_t, transition_t>;
 using edges_t = std::unordered_map<edge_t, weigh_t, pair_hash>;
 
-using tokens = std::size_t;
-using markings_t = std::unordered_map<place_t, tokens>;
+using tokens_t = std::size_t;
+using markings_t = std::unordered_map<place_t, tokens_t>;
 
 using place_id_t = std::size_t;
 using transition_id_t = std::size_t;
@@ -50,8 +50,8 @@ using fundamental_weight_matrix_t = std::vector<__int32>;
 
 using marking_vec_t = std::vector<size_t>;
 
-using prefix_t = std::vector<tokens>;
-using residual_t = std::vector<tokens>;
+using prefix_t = std::vector<tokens_t>;
+using residual_t = std::vector<tokens_t>;
 
 class PetriNet;
 
@@ -67,8 +67,6 @@ protected:
   transitions_t transitions = {};
   edges_t edges = {};
 
-  bool check_node(const std::string& node) const;
-
 public:
 
   PetriNet() = default;
@@ -81,9 +79,11 @@ public:
 
   PetriNet& add_transition(const transition_t& transition);
 
-  PetriNet& add_edge(const place_t& place, const transition_t& transition, weigh_t weight);
+  PetriNet& add_place_to_transition_edge(const place_t& place, const transition_t& transition, weigh_t weight);
 
-  PetriNetMVP& to_mvp();
+  PetriNet& add_transition_to_place_edge(const transition_t& transition, const place_t& place, weigh_t weight);
+
+  PetriNetMVP to_mvp();
 };
 
 class LabeledPetriNet final : public PetriNet {
@@ -100,7 +100,9 @@ public:
 
   LabeledPetriNet& fire(const transition_t& transition);
 
-  LabeledPetriNetMVP& to_mvp();
+  LabeledPetriNetMVP to_mvp();
+
+  static LabeledPetriNet read(std::string_view& file_name);
 };
 
 class PetriNetMVP {
@@ -110,9 +112,16 @@ class PetriNetMVP {
   output_weight_matrix_t output_weight_matrix = {};
   fundamental_weight_matrix_t fundamental_weight_matrix = {};
 
+protected:
+  PetriNetMVP(const places_t& places, const transitions_t& transitions);
+
 public:
 
-  PetriNetMVP(const places_t& places, const transitions_t& transitions);
+  t_i_sequence to_indexes_sequence(const t_sequence& sequence) const;
+
+  size_t get_rows() const noexcept;
+
+  size_t get_cols() const noexcept;
 
   place_id_t get_place_id(const place_t& place) const;
 
@@ -122,11 +131,13 @@ public:
 
   residual_t get_residual(transition_id_t index) const;
 
+  std::vector<__int32> get_delta(transition_id_t index) const;
+
   SLDEProblem to_problem() const;
 
-  friend PetriNetMVP& PetriNet::to_mvp();
+  friend PetriNetMVP PetriNet::to_mvp();
 
-  friend LabeledPetriNetMVP& LabeledPetriNet::to_mvp();
+  friend LabeledPetriNetMVP LabeledPetriNet::to_mvp();
 };
 
 class LabeledPetriNetMVP final : public PetriNetMVP {
@@ -136,9 +147,9 @@ public:
 
   LabeledPetriNetMVP(PetriNetMVP&& net);
 
-  const std::vector<tokens>& get_marking() const;
+  const marking_vec_t& get_marking() const;
 
-  friend LabeledPetriNetMVP& LabeledPetriNet::to_mvp();
+  friend LabeledPetriNetMVP LabeledPetriNet::to_mvp();
 };
 
 #endif //PETRI_NET_ALGORITHMS_EXAMPLES_PETRINET_HPP
